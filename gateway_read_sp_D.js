@@ -344,6 +344,28 @@ mqttClient.on('message', (topic, message) => {
         return;
     }
 
+    // ========================================================
+    // [EVENT-DRIVEN]: ĐỌC TRẠNG THÁI Y KHI UNITY BÁO MOTOR DỪNG
+    // ========================================================
+    if (msg === "SYNC_Y") {
+        actionQueue.push(async () => {
+            if (!port.isOpen) return;
+            
+            let yVal = await readYState();
+            if (yVal !== -1) {
+                let payload = [];
+                for (let i = 0; i <= 7; i++) {
+                    let isON = (yVal & (1 << i)) !== 0;
+                    payload.push(`Y${i}_${isON ? 'ON' : 'OFF'}`);
+                }
+                mqttClient.publish('iot/lab602/dieu_khien_plc/status', payload.join(','));
+                console.log(`\n💡 [SYNC_Y] Unity báo Motor đã dừng. Cập nhật tắt đèn: ${payload.join(',')}`);
+            }
+        });
+        processActionQueue();
+        return;
+    }
+
     if (msg.includes('_ON') || msg.includes('_OFF')) {
         actionQueue = actionQueue.filter(fn => !fn.isAutoPoll);
 
