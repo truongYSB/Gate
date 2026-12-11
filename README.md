@@ -18,10 +18,16 @@ ws://localhost:9001
 # Phía Unity - LMS
 Vào Project Settings -> Player -> Publishing Settings -> Compression Format: Disable. Để LMS hoạt động được.
 # Phần camera
-Do ban đầu không có kế hoạch thiết kế camera -> làm camera trực tiếp trong server -> đưa tạm vào gitproject để lưu code phần camera chứ chưa cài thư viện để chạy camera trong này.
+Do ban đầu không có kế hoạch thiết kế camera -> làm camera trực tiếp trong server -> đưa tạm vào gitproject để lưu code phần camera.
 
-=> Nên đặt thư mục camera ở ngoài thư mục Gate (Gate dùng NodeJS, Camera dùng Python)
+=> Nên đặt thư mục camera ở ngoài thư mục Gate chứa Gateway (Gate dùng NodeJS, Camera dùng Python)
 
 Trong thư mục Camera chạy lệnh sau để cài thư viện:
+## Tạo môi trường ảo:
+python -m venv venv
+## Kích hoạt môi trường ảo
+.\venv\Scripts\Activate.ps1
+## Cài đặt thư viện
+python -m pip install --upgrade pip
 pip install opencv-python flask
 
