@@ -404,7 +404,7 @@ mqttClient.on('message', (topic, message) => {
             }
 
             // ========================================================
-            // [Ý TƯỞNG CỦA BẠN]: ĐỌC TRƯỚC (PRE-FETCH) D100 & D102
+            // ĐỌC TRƯỚC D100 & D102
             // Lúc này lệnh ON chưa được gửi, PLC đang 100% rảnh rỗi!
             // ========================================================
             if (isMotorStartCommand) {
@@ -462,7 +462,7 @@ mqttClient.on('message', (topic, message) => {
                     let isM2_ON = (cachedMState & (1 << 2)) !== 0;
 
                     if (isM1_ON || isM2_ON) {
-                        await delay(120); // Đợi PLC kích hoạt lệnh DRVI
+                        await delay(120);
 
                         // Thăm dò lần 1
                         let m100On = await readM100State(true);
@@ -510,7 +510,6 @@ mqttClient.on('message', (topic, message) => {
 });
 
 app.get("/health", (req, res) => res.json({ service: "PLC Gateway", status: "running" }));
-app.listen(5003, () => console.log("🚀 Gateway HTTP API đang chạy ở cổng 5003"));
 
 // ==========================================
 // HỆ THỐNG GIÁM SÁT M100 THỰC TẾ
@@ -528,7 +527,7 @@ async function pollM100() {
         let m100On = await readM100State(true);
 
         if (m100On !== null) {
-            // [CỐT LÕI]: Chỉ báo Unity quay khi THỰC SỰ đọc được VALUE = 16 (m100On = true)
+            //Chỉ báo Unity quay khi m100 on
             if (m100On !== cachedM100State) {
                 cachedM100State = m100On;
 
@@ -548,8 +547,6 @@ async function pollM100() {
                 }
             }
         } else if (cachedM100State === false) {
-            // Nếu gửi lệnh Đọc bị Timeout (null) tức là PLC đang bận băm xung, ta cứ kiên nhẫn đợi 
-            // đến khi nào nhặt được đúng số 16 thì mới kích hoạt khối lệnh (m100On) bên trên.
         }
     };
 
