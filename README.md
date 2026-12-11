@@ -15,5 +15,13 @@ ws://localhost:9001/mqtt
 mqtt://broker.emqx.io:1883
 ## Cho Server (Mosquitto)
 ws://localhost:9001
-## Phía Unity - LMS
+# Phía Unity - LMS
 Vào Project Settings -> Player -> Publishing Settings -> Compression Format: Disable. Để LMS hoạt động được.
+# Phần camera
+Do ban đầu không có kế hoạch thiết kế camera -> làm camera trực tiếp trong server -> đưa tạm vào gitproject để lưu code phần camera chứ chưa cài thư viện để chạy camera trong này.
+
+=> Nên đặt thư mục camera ở ngoài thư mục Gate (Gate dùng NodeJS, Camera dùng Python)
+
+Trong thư mục Camera chạy lệnh sau để cài thư viện:
+pip install opencv-python flask
+
