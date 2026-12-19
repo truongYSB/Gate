@@ -21,7 +21,7 @@ const port = new SerialPort({
     dataBits: 7,
     parity: 'even',
     stopBits: 1,
-    autoOpen: true
+    autoOpen: false,
 });
 
 const app = express();
@@ -29,14 +29,52 @@ let responseHandler = null;
 let timeoutHandle = null;
 let rxBuffer = Buffer.alloc(0);
 let expectedType = null;
+let isOpening = false;
+let reconnectTimer = null;
+
+function scheduleReconnect() {
+    if (reconnectTimer || port.isOpen || isOpening) return;
+    console.log(`⏳ Sẽ thử kết nối lại ${PLC_PORT_NAME} sau 3 giây...`);
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        openPort();
+    }, 3000);
+}
+
+function openPort() {
+    if (port.isOpen || isOpening) return;
+    isOpening = true;
+    port.open((err) => {
+        isOpening = false;
+        if (err) {
+            console.error(`❌ Không thể mở ${PLC_PORT_NAME}:`, err.message);
+            scheduleReconnect();
+        }
+    });
+}
 
 port.on('open', () => {
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
     console.log(`✅ Đã mở và chiếm dụng vĩnh viễn cổng ${PLC_PORT_NAME}`);
     mqttClient.publish('iot/lab602/dieu_khien_plc/status', 'GATEWAY_READY');
 });
 
-port.on('close', () => console.log(`🔒 Cổng ${PLC_PORT_NAME} bị đóng (Ngoại lệ)`));
-port.on('error', (err) => console.error(`❌ Lỗi cổng COM:`, err.message));
+port.on('close', () => {
+    console.log(`🔒 Cổng ${PLC_PORT_NAME} bị đóng (Ngoại lệ)`);
+    shouldPollM100 = false;
+    scheduleReconnect();
+});
+
+port.on('error', (err) => {
+    console.error(`❌ Lỗi cổng COM:`, err.message);
+});
+
+// Bắt đầu mở cổng lần đầu khi chạy Gateway
+openPort();
+
 
 function completeResponse(frameData) {
     let currentHandler = responseHandler;
